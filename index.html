@@ -7,106 +7,143 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&family=Gothic+A1:wght@400;700;800&family=Noto+Serif+KR:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Dodum&family=Black+Han+Sans&family=Do+Hyeon&display=swap">
 <style>
-:root{--bg:#FAFAFA;--surface:#E8EEF5;--fg:#1B1B1B;--muted:#5E6670;--accent:#0057B8;--bad:#B3261E}
+:root{--bg:#F4F5F7;--panel:#FFFFFF;--side:#14171C;--side2:#232830;--fg:#14171C;--muted:#5E6670;--line:#D5D9DF;--accent:#0057B8;--bad:#B3261E;--ok:#1B7F4B}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,sans-serif;font-size:16px;line-height:1.5}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,sans-serif;font-size:16px;line-height:1.55}
 button,input,textarea{font:inherit;color:inherit}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px;background:var(--fg);color:var(--bg)}
-.top h1{margin:0;font-size:20px;font-weight:800}
-.top .right{display:flex;align-items:center;gap:16px;font-size:14px}
-.dot{display:inline-block;width:10px;height:10px;background:var(--muted);margin-right:8px}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:280px 1fr;height:100vh;height:100dvh}
+
+/* 옆 목록 */
+.shade{display:none}
+.side{background:var(--side);color:#E8EAED;display:flex;flex-direction:column;min-height:0}
+.side h1{margin:0;padding:20px 20px 12px;font-size:18px;font-weight:800;letter-spacing:.02em}
+.side .new{margin:0 16px 12px;background:var(--accent);color:#fff;border:0;padding:12px;font-weight:700;text-align:left}
+.side .label{padding:8px 20px;font-size:12px;color:#9AA3AE}
+.hist{flex:1;overflow:auto;padding:0 8px;min-height:0}
+.hist button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#E8EAED;padding:10px 12px;margin-bottom:2px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist button:hover,.hist button.on{background:var(--side2)}
+.hist .none{padding:8px 12px;font-size:13px;color:#9AA3AE}
+.side .foot{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.side .foot button{background:var(--side2);border:0;color:#E8EAED;padding:10px 12px;text-align:left;font-size:14px}
+.stat{display:flex;gap:16px;padding:4px 4px 0;font-size:12px;color:#9AA3AE}
+.dot{display:inline-block;width:8px;height:8px;background:#6B7480;margin-right:6px}
 .dot.on{background:#3DDC84}
-.dot.err{background:var(--bad)}
-.btn{background:var(--accent);color:#fff;border:0;padding:12px 20px;font-weight:700;cursor:pointer}
+.dot.err{background:#FF6B60}
+
+/* 대화 */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:none;align-items:center;gap:12px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar button{background:transparent;border:1px solid var(--line);padding:8px 12px}
+.bar b{font-size:16px}
+.chat{flex:1;overflow:auto;padding:24px 0 8px;min-height:0}
+.col{width:min(920px,100% - 32px);margin:0 auto}
+.empty{margin-top:12vh}
+.empty h2{margin:0 0 8px;font-size:28px;font-weight:800}
+.empty p{margin:0 0 24px;color:var(--muted)}
+.sug{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.sug button{background:var(--panel);border:1px solid var(--line);padding:12px 16px;text-align:left}
+.sug button:hover{border-color:var(--accent)}
+.msg{margin-bottom:24px;display:flex;gap:12px}
+.msg.user{justify-content:flex-end}
+.msg.user .bub{background:var(--side);color:#fff;padding:12px 16px;max-width:80%;white-space:pre-wrap;word-break:break-word}
+.av{flex:none;width:32px;height:32px;background:var(--accent);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.msg.ai .body{flex:1;min-width:0}
+.steps{display:flex;flex-direction:column;gap:2px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.steps .done{color:var(--ok)}
+.steps .now{color:var(--fg);font-weight:700}
+.steps .now::after{content:" ...";animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.err{color:var(--bad);font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:flex;align-items:center;gap:6px;font-size:12px;background:var(--panel);border:1px solid var(--line);padding:3px 8px 3px 3px}
+.chip i{display:block;width:18px;height:18px;border:1px solid var(--line)}
+.card{background:var(--panel);border:1px solid var(--line)}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow:auto}
+.tabs button{background:transparent;border:0;padding:10px 16px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabs button.on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--accent)}
+.pane{padding:16px}
+.views{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+.views .cap{font-size:12px;color:var(--muted);margin-bottom:4px}
+.views svg{display:block;width:100%;height:auto;border:1px solid var(--line)}
+pre,.pre{white-space:pre-wrap;word-break:break-word;margin:0;font-size:14px;line-height:1.6;font-family:inherit}
+pre.code{background:var(--bg);padding:12px;max-height:420px;overflow:auto}
+.frame{width:100%;height:560px;border:1px solid var(--line);background:#fff}
+.act{display:flex;gap:8px;margin-bottom:12px}
+.btn{background:var(--accent);color:#fff;border:0;padding:10px 16px;font-weight:700}
+.btn.sub{background:var(--panel);color:var(--fg);border:1px solid var(--line)}
 .btn:disabled{background:var(--muted);cursor:default}
-.btn.sub{background:#fff;color:var(--fg);outline:1px solid var(--muted)}
-.top .btn.sub{background:#333;color:#fff;padding:8px 14px}
-main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 58px)}
-.side{background:var(--surface);padding:24px;display:flex;flex-direction:column;gap:24px}
-.res{padding:24px;min-width:0}
-label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
-textarea,input[type=text],input[type=password]{width:100%;border:1px solid var(--muted);background:#fff;padding:10px 12px;border-radius:0}
-textarea{resize:vertical;min-height:96px}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.check{display:flex;gap:8px;align-items:center;font-size:14px}
-.stage{font-size:14px;color:var(--muted);min-height:22px}
-.stage b{color:var(--accent)}
-.hist{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow:auto}
-.hist button{text-align:left;background:#fff;border:0;padding:10px 12px;cursor:pointer}
-.hist button small{display:block;color:var(--muted)}
-.hist button:hover{background:#fff;outline:2px solid var(--accent)}
-h2{margin:0 0 8px;font-size:15px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:20px}
-.tabs button{background:var(--surface);border:0;padding:10px 16px;cursor:pointer;font-weight:600}
-.tabs button.on{background:var(--fg);color:var(--bg)}
-.views{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}
-.views .box{background:#fff;padding:0;min-width:0}
-.views .cap{font-size:13px;color:var(--muted);margin-bottom:6px}
-.views svg{display:block;width:100%;height:auto}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.chip{display:flex;align-items:center;gap:8px;font-size:13px;background:#fff;padding:4px 10px 4px 4px}
-.chip i{display:block;width:22px;height:22px}
-pre,.pre{white-space:pre-wrap;word-break:break-word;background:#fff;padding:16px;margin:0;font-size:14px;line-height:1.6}
-.frame{width:100%;height:640px;border:1px solid var(--muted);background:#fff}
-.viol{margin:12px 0;padding:0;list-style:none;font-size:14px}
-.viol li{padding:6px 10px;background:var(--surface);margin-bottom:4px}
+.viol{margin:8px 0;padding:0;list-style:none;font-size:14px}
+.viol li{padding:6px 10px;background:var(--bg);margin-bottom:3px}
 .viol li.bad{background:#F9DEDC}
-.empty{color:var(--muted)}
-.msg{font-size:14px;margin-top:8px}
-.msg.bad{color:var(--bad)}
-dialog{border:0;padding:0;width:min(520px,calc(100vw - 24px));background:var(--bg)}
+.mini{font-size:13px;color:var(--muted);margin:4px 0 0}
+
+/* 입력칸 */
+.comp{padding:8px 0 20px}
+.box{display:flex;gap:8px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);padding:8px}
+.box:focus-within{border-color:var(--accent)}
+.box textarea{flex:1;border:0;outline:0;resize:none;padding:8px;min-height:44px;max-height:180px;background:transparent}
+.box .btn{height:44px;padding:0 20px}
+.opt{display:flex;gap:16px;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
+.opt label{display:flex;gap:6px;align-items:center}
+
+/* 창 */
+dialog{border:0;padding:0;width:min(520px,calc(100vw - 24px));background:var(--panel)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
-dialog form{padding:24px;display:flex;flex-direction:column;gap:16px}
+dialog form,dialog .in{padding:24px;display:flex;flex-direction:column;gap:16px}
 dialog h2{font-size:20px;margin:0}
+dialog label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+dialog input,dialog textarea{width:100%;border:1px solid var(--muted);background:#fff;padding:10px 12px}
+dialog textarea{min-height:140px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}
 .hint{font-size:13px;color:var(--muted);margin-top:4px}
-.rules{font-size:12px;padding:8px;margin:6px 0}
-.lint textarea{min-height:120px}
+.rules{font-size:12px;padding:8px;margin:6px 0;background:var(--bg)}
+.msgline{font-size:14px}
+.msgline.bad{color:var(--bad)}
+
 @media (max-width:820px){
-  main{grid-template-columns:1fr}
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:5;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}
+  .shade{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4}
+  .shade.open{display:block}
+  .bar{display:flex}
   .views{grid-template-columns:1fr}
-  .top{padding:12px 16px}
-  .side,.res{padding:16px}
-  .frame{height:480px}
+  .frame{height:420px}
+  .msg.user .bub{max-width:90%}
+  .empty{margin-top:6vh}
+  .empty h2{font-size:22px}
 }
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>AI 디자인</h1>
-  <div class="right">
-    <span><span class="dot" id="dot"></span><span id="status">연결 안 됨</span></span>
-    <span><span class="dot" id="fdot"></span><span id="fstatus">DB 확인 전</span></span>
-    <button class="btn sub" id="openSet">설정</button>
-  </div>
-</header>
+<div class="app">
+  <aside class="side" id="side">
+    <h1>AI 디자인</h1>
+    <button class="new" id="newChat">새 대화</button>
+    <div class="label">기록</div>
+    <div class="hist" id="hist"><div class="none">비어 있음</div></div>
+    <div class="foot">
+      <button id="openLint">AI 티 점검</button>
+      <button id="openSet">설정</button>
+      <div class="stat"><span><span class="dot" id="dot"></span><span id="status">서버 없음</span></span><span><span class="dot" id="fdot"></span><span id="fstatus">DB 확인 전</span></span></div>
+    </div>
+  </aside>
+  <div class="shade" id="shade"></div>
 
-<main>
-  <section class="side">
-    <div>
-      <label for="brief">요청</label>
-      <textarea id="brief" maxlength="500" placeholder="예: 동네 자전거 수리점 소개"></textarea>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" id="go">만들기</button>
-        <label class="check" style="margin:0"><input type="checkbox" id="withPage" checked> HTML까지</label>
+  <section class="main">
+    <div class="bar"><button id="menu">목록</button><b>AI 디자인</b></div>
+    <div class="chat" id="chat"><div class="col" id="msgs"></div></div>
+    <div class="col comp">
+      <div class="box">
+        <textarea id="inp" rows="1" maxlength="500" placeholder="어떤 페이지를 만들까요? 예: 동네 자전거 수리점 소개"></textarea>
+        <button class="btn" id="send">보내기</button>
       </div>
-      <div class="stage" id="stage"></div>
-    </div>
-    <div>
-      <h2>기록</h2>
-      <div class="hist" id="hist"><span class="empty">비어 있음</span></div>
-    </div>
-    <div class="lint">
-      <h2>AI 티 점검</h2>
-      <textarea id="lintIn" placeholder="HTML 붙여넣기"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn sub" id="lintGo">점검</button></div>
-      <ul class="viol" id="lintOut"></ul>
+      <div class="opt"><label><input type="checkbox" id="withPage" checked> HTML까지 만들기</label></div>
     </div>
   </section>
-
-  <section class="res" id="res">
-    <p class="empty">요청을 쓰고 만들기를 누른다.</p>
-  </section>
-</main>
+</div>
 
 <dialog id="dlg">
   <form method="dialog" id="setForm">
@@ -114,7 +151,7 @@ dialog h2{font-size:20px;margin:0}
     <div>
       <label for="setLink">서버 링크</label>
       <input type="text" id="setLink" placeholder="https://....trycloudflare.com" autocomplete="off">
-      <div class="hint">노트북을 돌리면 나오는 Cloudflare 주소</div>
+      <div class="hint">노트북 2를 돌리면 나오는 Cloudflare 주소</div>
     </div>
     <div>
       <label for="setFb">Firebase 주소</label>
@@ -125,13 +162,14 @@ dialog h2{font-size:20px;margin:0}
       <input type="password" id="setAuth" autocomplete="off">
       <div class="hint">규칙이 열려 있으면 비워 둔다</div>
     </div>
+    <div class="hint">Gemini 키는 여기에 넣지 않는다. 노트북 2 의 Kaggle Secrets 에 GEMINI_API_KEY 로 넣는다.</div>
     <div class="row">
       <button class="btn" id="setSave" value="save">저장</button>
       <button class="btn sub" type="button" id="setTest">Firebase 연결 시험</button>
-      <button class="btn sub" type="button" id="setFetch">Firebase에서 링크 가져오기</button>
+      <button class="btn sub" type="button" id="setFetch">링크 가져오기</button>
       <button class="btn sub" value="cancel" formnovalidate>닫기</button>
     </div>
-    <div class="msg" id="setMsg"></div>
+    <div class="msgline" id="setMsg"></div>
     <details class="hint">
       <summary>"Permission denied" 가 나오면</summary>
       <div>Firebase 콘솔 &gt; Realtime Database &gt; 규칙에 아래를 추가한다.</div>
@@ -140,16 +178,27 @@ dialog h2{font-size:20px;margin:0}
     "ai_design": { ".read": true, ".write": true }
   }
 }</pre>
-      <div>기존 규칙의 다른 항목은 지우지 않는다. 누구나 이 경로를 읽고 쓸 수 있게 되므로 개인정보는 넣지 않는다.</div>
+      <div>다른 항목은 지우지 않는다. 이 경로는 누구나 읽고 쓸 수 있으니 개인정보는 넣지 않는다.</div>
     </details>
   </form>
+</dialog>
+
+<dialog id="lintDlg">
+  <div class="in">
+    <h2>AI 티 점검</h2>
+    <textarea id="lintIn" placeholder="HTML 붙여넣기"></textarea>
+    <div class="row"><button class="btn" id="lintGo">점검</button><button class="btn sub" id="lintClose">닫기</button></div>
+    <ul class="viol" id="lintOut"></ul>
+  </div>
 </dialog>
 
 <script>
 "use strict";
 var DEFAULT_FB = "https://voca1-114e4-default-rtdb.asia-southeast1.firebasedatabase.app";
-var STAGES = {queued: "대기", plan: "계획 만드는 중", design: "배치 계산 중", page: "HTML 만드는 중", done: "완료", error: "실패"};
-var cur = null, tab = "views";
+var STEPS = [["plan", "계획 만들기"], ["design", "배치 계산"], ["page", "HTML 만들기"]];
+var SUGGEST = ["동네 자전거 수리점 소개 페이지", "독립 서점 온라인 소개와 신간 목록", "중학생 수학 학원 상담 신청 페이지"];
+var TABS = [["views", "화면"], ["notes", "노트"], ["prompt", "프롬프트"], ["page", "페이지"], ["plan", "계획"]];
+var msgs = [], seq = 0, busy = false;
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -167,199 +216,228 @@ function fbUrl(path, extra){
   if (extra) q.push(extra);
   return norm(S.fb) + "/" + path + ".json" + (q.length ? "?" + q.join("&") : "");
 }
+function setDot(dot, txt, kind, text){ $(dot).className = "dot" + (kind ? " " + kind : ""); $(txt).textContent = text; }
 
-function setStatus(kind, text){
-  $("dot").className = "dot" + (kind ? " " + kind : "");
-  $("status").textContent = text;
-}
 async function api(path, opt){
-  if (!S.link) throw new Error("설정에서 서버 링크를 넣는다");
+  if (!S.link) throw new Error("설정에서 서버 링크를 먼저 넣는다");
   var r = await fetch(norm(S.link) + path, opt);
   if (!r.ok) throw new Error("서버 응답 " + r.status);
   return r.json();
 }
 async function check(){
-  if (!S.link){ setStatus("", "링크 없음"); return false; }
-  try {
-    var h = await api("/health");
-    setStatus("on", "연결됨 " + (h.model || ""));
-    return true;
-  } catch (e) {
-    setStatus("err", "연결 안 됨");
-    return false;
-  }
-}
-
-/* ---------- Firebase 연결 시험 ---------- */
-function fbSet(kind, text){
-  $("fdot").className = "dot" + (kind ? " " + kind : "");
-  $("fstatus").textContent = text;
+  if (!S.link){ setDot("dot", "status", "", "서버 없음"); return false; }
+  try { var h = await api("/health"); setDot("dot", "status", "on", "서버 연결됨"); return h; }
+  catch (e) { setDot("dot", "status", "err", "서버 안 됨"); return false; }
 }
 async function fbTest(){
   try {
     var stamp = Date.now();
-    var w = await fetch(fbUrl("ai_design/ping"), {method: "PUT", body: JSON.stringify({t: stamp})});
-    var wd = await w.json();
-    if (wd && wd.error) throw new Error(wd.error);
-    var r = await fetch(fbUrl("ai_design/ping"));
-    var rd = await r.json();
+    var w = await (await fetch(fbUrl("ai_design/ping"), {method: "PUT", body: JSON.stringify({t: stamp})})).json();
+    if (w && w.error) throw new Error(w.error);
+    var rd = await (await fetch(fbUrl("ai_design/ping"))).json();
     if (!rd || rd.t !== stamp) throw new Error("읽은 값이 다르다");
-    fbSet("on", "DB 연결됨");
+    setDot("fdot", "fstatus", "on", "DB 연결됨");
     return {ok: true};
   } catch (e) {
     var m = String(e.message || e);
-    var hint = /permission/i.test(m) ? "규칙이 막혀 있다. 아래 안내대로 규칙을 연다." :
-               /failed to fetch|network/i.test(m) ? "주소가 틀렸거나 네트워크가 막혔다." : m;
-    fbSet("err", "DB 안 됨");
-    return {ok: false, msg: hint};
+    setDot("fdot", "fstatus", "err", "DB 안 됨");
+    return {ok: false, msg: /permission/i.test(m) ? "규칙이 막혀 있다. 설정 창의 안내대로 규칙을 연다." : /failed to fetch|network/i.test(m) ? "주소가 틀렸거나 네트워크가 막혔다." : m};
   }
 }
-$("setTest").onclick = async function(){
-  var m = $("setMsg"); m.className = "msg"; m.textContent = "시험 중";
-  S.fb = norm($("setFb").value) || DEFAULT_FB; S.auth = $("setAuth").value.trim();
-  var r = await fbTest();
-  m.className = "msg" + (r.ok ? "" : " bad");
-  m.textContent = r.ok ? "읽기와 쓰기 모두 된다" : "실패: " + r.msg;
-};
 
-/* ---------- 설정 ---------- */
-$("openSet").onclick = function(){
-  $("setLink").value = S.link; $("setFb").value = S.fb; $("setAuth").value = S.auth; $("setMsg").textContent = "";
-  $("dlg").showModal();
-};
-$("setForm").addEventListener("submit", function(ev){
-  var v = ev.submitter && ev.submitter.value;
-  if (v !== "save") return;
-  S.link = norm($("setLink").value); S.fb = norm($("setFb").value) || DEFAULT_FB; S.auth = $("setAuth").value.trim();
-  persist(); check(); fbTest().then(loadHistory);
-});
-$("setFetch").onclick = async function(){
-  var m = $("setMsg"); m.className = "msg"; m.textContent = "불러오는 중";
-  try {
-    var r = await fetch(fbUrl("ai_design/server_link"));
-    var d = await r.json();
-    if (d && d.error) throw new Error(d.error);
-    if (!d || !d.url) throw new Error("저장된 링크가 없다");
-    $("setLink").value = d.url;
-    m.textContent = "가져왔다. 저장을 누른다.";
-  } catch (e) {
-    m.className = "msg bad"; m.textContent = "실패: " + e.message;
-  }
-};
-
-/* ---------- 만들기 ---------- */
-$("go").onclick = async function(){
-  var brief = $("brief").value.trim();
-  if (!brief) return;
-  var btn = $("go"); btn.disabled = true;
-  try {
-    var j = await api("/jobs", {method: "POST", headers: {"Content-Type": "application/json"},
-                               body: JSON.stringify({brief: brief, page: $("withPage").checked})});
-    var fails = 0, job = null;
-    while (true) {
-      await new Promise(function(r){ setTimeout(r, 1500); });
-      try { job = await api("/jobs/" + j.id); fails = 0; }
-      catch (e) { if (++fails > 8) throw e; continue; }
-      $("stage").innerHTML = "<b>" + esc(STAGES[job.stage] || job.stage) + "</b>";
-      if (job.status === "done" || job.status === "error") break;
-    }
-    if (job.status === "error") throw new Error(job.error || "실패");
-    cur = job; tab = "views"; render();
-    $("stage").textContent = "완료";
-    save(job);
-  } catch (e) {
-    $("stage").innerHTML = "<span style='color:var(--bad)'>" + esc(e.message) + "</span>";
-  }
-  btn.disabled = false;
-};
-
-/* ---------- 결과 ---------- */
-var TABS = [["views", "화면"], ["notes", "노트"], ["prompt", "프롬프트"], ["page", "페이지"], ["plan", "계획"]];
-function render(){
-  var j = cur, el = $("res");
-  if (!j){ el.innerHTML = '<p class="empty">요청을 쓰고 만들기를 누른다.</p>'; return; }
-  var h = '<div class="tabs">' + TABS.map(function(t){
-    return '<button data-t="' + t[0] + '"' + (t[0] === tab ? ' class="on"' : '') + '>' + t[1] + '</button>';
-  }).join("") + '</div>';
-  var d = (j.plan && j.plan.direction) || {};
+/* ---------- 대화 그리기 ---------- */
+function stepsHtml(m){
+  var j = m.job || {}, h = '<div class="steps">';
+  var order = STEPS.filter(function(s){ return s[0] !== "page" || m.page; });
+  var idx = order.map(function(s){ return s[0]; }).indexOf(j.stage);
+  order.forEach(function(s, i){
+    var cls = m.status === "done" || i < idx ? "done" : (i === idx ? "now" : "");
+    h += '<div class="' + cls + '">' + (cls === "done" ? "완료 " : "") + esc(s[1]) + '</div>';
+  });
+  return h + '</div>';
+}
+function resultHtml(m){
+  var j = m.job;
+  if (!j || !j.svg) return "";
+  var d = (j.plan && j.plan.direction) || {}, tab = m.tab || "views";
+  var h = '<div class="card"><div class="tabs">' + TABS.map(function(t){
+    return '<button data-m="' + m.id + '" data-t="' + t[0] + '"' + (t[0] === tab ? ' class="on"' : '') + '>' + t[1] + '</button>';
+  }).join("") + '</div><div class="pane">';
   if (tab === "views"){
     var pal = d.palette || {};
     h += '<div class="chips">' + Object.keys(pal).map(function(k){
       return '<span class="chip"><i style="background:' + esc(pal[k]) + '"></i>' + esc(k) + ' ' + esc(pal[k]) + '</span>';
     }).join("") + '</div>';
     if (j.errors && j.errors.length) h += '<ul class="viol">' + j.errors.map(function(x){ return '<li class="bad">' + esc(x) + '</li>'; }).join("") + '</ul>';
-    h += '<div class="views"><div class="box"><div class="cap">데스크톱 1440</div>' + ((j.svg || {}).desktop || "") + '</div>' +
-         '<div class="box"><div class="cap">모바일 390</div>' + ((j.svg || {}).mobile || "") + '</div></div>';
+    h += '<div class="views"><div><div class="cap">데스크톱 1440</div>' + (j.svg.desktop || "") + '</div><div><div class="cap">모바일 390</div>' + (j.svg.mobile || "") + '</div></div>';
   } else if (tab === "notes"){
     h += '<div class="pre">' + esc(j.notes) + '</div>';
   } else if (tab === "prompt"){
-    h += '<div class="row" style="margin-bottom:12px"><button class="btn sub" id="cp">복사</button></div><pre>' + esc(j.prompt) + '</pre>';
+    h += '<div class="act"><button class="btn sub" data-cp="' + m.id + '">복사</button></div><pre class="code">' + esc(j.prompt) + '</pre>';
   } else if (tab === "page"){
-    var last = (j.rounds || []).slice(-1)[0];
+    var rounds = j.rounds || [], last = rounds.slice(-1)[0];
     if (j.html){
-      h += '<div class="row" style="margin-bottom:12px"><button class="btn sub" id="dl">HTML 내려받기</button></div>';
-      h += '<iframe class="frame" sandbox="" srcdoc="' + esc(j.html) + '"></iframe>';
+      h += '<div class="act"><button class="btn sub" data-dl="' + m.id + '">HTML 내려받기</button></div><iframe class="frame" sandbox="" srcdoc="' + esc(j.html) + '"></iframe>';
     } else {
-      h += '<p class="empty">' + esc((last && last.note) || "HTML 을 만들지 않았다") + '</p>';
+      h += '<p class="mini">' + esc(m.status === "done" ? ((last && last.note) || "HTML 을 만들지 않았다") : "만드는 중") + '</p>';
     }
-    (j.rounds || []).forEach(function(r){
-      h += '<h2 style="margin-top:20px">점검 ' + (r.round + 1) + '회</h2><ul class="viol">' +
+    rounds.forEach(function(r){
+      h += '<p class="mini">점검 ' + (r.round + 1) + '회</p><ul class="viol">' +
         (r.violations.length ? r.violations.map(function(v){ return '<li class="bad">' + esc(v.rule) + ' ' + esc(v.msg) + '</li>'; }).join("") : '<li>통과</li>') + '</ul>';
     });
   } else {
-    h += '<pre>' + esc(JSON.stringify(j.plan, null, 1)) + '</pre>';
+    h += '<pre class="code">' + esc(JSON.stringify(j.plan, null, 1)) + '</pre>';
   }
-  el.innerHTML = h;
-  el.querySelectorAll(".tabs button").forEach(function(b){ b.onclick = function(){ tab = b.dataset.t; render(); }; });
-  var cp = $("cp"); if (cp) cp.onclick = function(){ navigator.clipboard.writeText(j.prompt).then(function(){ cp.textContent = "복사됨"; }); };
-  var dl = $("dl"); if (dl) dl.onclick = function(){
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([j.html], {type: "text/html"})); a.download = "page.html"; a.click();
-  };
+  return h + '</div></div>';
+}
+function msgHtml(m){
+  if (m.role === "user") return '<div class="bub">' + esc(m.text) + '</div>';
+  var h = '<div class="av">AI</div><div class="body">';
+  if (m.status === "running" || m.status === "queued") h += stepsHtml(m);
+  if (m.status === "error") h += '<div class="err">' + esc(m.error) + '</div>';
+  h += resultHtml(m);
+  if (m.saveNote) h += '<p class="mini">' + esc(m.saveNote) + '</p>';
+  return h + '</div>';
+}
+function render(){
+  var box = $("msgs");
+  if (!msgs.length){
+    box.innerHTML = '<div class="empty"><h2>무엇을 만들까요?</h2><p>요청을 쓰면 계획, 화면, 프롬프트, HTML 순서로 보여줍니다.</p><div class="sug">' +
+      SUGGEST.map(function(s){ return '<button data-sug="' + esc(s) + '">' + esc(s) + '</button>'; }).join("") + '</div></div>';
+    return;
+  }
+  box.innerHTML = msgs.map(function(m){ return '<div class="msg ' + m.role + '" id="m' + m.id + '">' + msgHtml(m) + '</div>'; }).join("");
+}
+function update(m, stick){
+  var el = $("m" + m.id);
+  if (!el){ render(); } else { el.innerHTML = msgHtml(m); }
+  if (stick) scrollEnd();
+}
+function scrollEnd(){ var c = $("chat"); c.scrollTop = c.scrollHeight; }
+
+/* ---------- 보내기 ---------- */
+async function send(text){
+  text = (text || "").trim();
+  if (!text || busy) return;
+  busy = true; $("send").disabled = true; $("inp").value = ""; grow();
+  var page = $("withPage").checked;
+  var u = {id: ++seq, role: "user", text: text};
+  var a = {id: ++seq, role: "ai", status: "queued", page: page, job: null, tab: "views"};
+  msgs.push(u, a); render(); scrollEnd();
+  try {
+    var j = await api("/jobs", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({brief: text, page: page})});
+    var fails = 0, job = null, sig = "";
+    while (true) {
+      await new Promise(function(r){ setTimeout(r, 1200); });
+      try { job = await api("/jobs/" + j.id); fails = 0; }
+      catch (e) { if (++fails > 8) throw e; continue; }
+      a.job = job; a.status = job.status;
+      var s2 = [job.stage, !!job.svg, !!job.html, (job.rounds || []).length, job.status].join("|");
+      if (s2 !== sig){ sig = s2; update(a, true); }
+      if (job.status === "done" || job.status === "error") break;
+    }
+    if (job.status === "error") throw new Error(job.error || "실패");
+    a.status = "done"; update(a, true);
+    await save(text, job, a);
+  } catch (e) {
+    a.status = "error"; a.error = e.message; update(a, true);
+    check();
+  }
+  busy = false; $("send").disabled = false; $("inp").focus();
 }
 
 /* ---------- Firebase 저장과 기록 ---------- */
-async function save(job){
+async function save(brief, job, a){
   try {
-    var rec = {brief: job.brief, created: Date.now(), plan: job.plan, errors: job.errors || [], notes: job.notes,
-               prompt: job.prompt, svg: job.svg, html: job.html || null, rounds: job.rounds || []};
-    var r = await fetch(fbUrl("ai_design/designs"), {method: "POST", body: JSON.stringify(rec)});
-    var d = await r.json();
+    var rec = {brief: brief, created: Date.now(), plan: job.plan, errors: job.errors || [], notes: job.notes,
+               prompt: job.prompt, svg: job.svg, html: job.html || null, rounds: job.rounds || [], page: a.page};
+    var d = await (await fetch(fbUrl("ai_design/designs"), {method: "POST", body: JSON.stringify(rec)})).json();
     if (d.error) throw new Error(d.error);
-    await fetch(fbUrl("ai_design/index/" + d.name), {method: "PUT", body: JSON.stringify({brief: job.brief, created: rec.created})});
-    $("stage").textContent = "완료, 저장됨";
+    await fetch(fbUrl("ai_design/index/" + d.name), {method: "PUT", body: JSON.stringify({brief: brief, created: rec.created})});
+    a.saveNote = "기록에 저장했다"; update(a);
     loadHistory();
   } catch (e) {
-    $("stage").innerHTML = "완료, <span style='color:var(--bad)'>저장 실패: " + esc(e.message) + "</span>";
+    a.saveNote = "저장 실패: " + e.message; update(a);
   }
 }
 async function loadHistory(){
   var box = $("hist");
   try {
-    var r = await fetch(fbUrl("ai_design/index", 'orderBy="$key"&limitToLast=30'));
-    var d = await r.json();
+    var d = await (await fetch(fbUrl("ai_design/index", 'orderBy="$key"&limitToLast=40'))).json();
     if (d && d.error) throw new Error(d.error);
     var keys = Object.keys(d || {}).sort().reverse();
-    if (!keys.length){ box.innerHTML = '<span class="empty">비어 있음</span>'; return; }
-    box.innerHTML = keys.map(function(k){
-      var x = d[k];
-      return '<button data-k="' + esc(k) + '">' + esc(x.brief) + '<small>' + new Date(x.created).toLocaleString("ko-KR") + '</small></button>';
-    }).join("");
-    box.querySelectorAll("button").forEach(function(b){
-      b.onclick = async function(){
-        var rr = await fetch(fbUrl("ai_design/designs/" + b.dataset.k));
-        var rec = await rr.json();
-        if (!rec) return;
-        rec.rounds = rec.rounds || []; rec.errors = rec.errors || [];
-        cur = rec; tab = "views"; $("brief").value = rec.brief; render();
-      };
-    });
+    if (!keys.length){ box.innerHTML = '<div class="none">비어 있음</div>'; return; }
+    box.innerHTML = keys.map(function(k){ return '<button data-k="' + esc(k) + '" title="' + esc(d[k].brief) + '">' + esc(d[k].brief) + '</button>'; }).join("");
   } catch (e) {
-    box.innerHTML = '<span class="empty">불러오지 못함: ' + esc(e.message) + '</span>';
+    box.innerHTML = '<div class="none">불러오지 못함</div>';
   }
 }
+async function openHistory(k){
+  try {
+    var rec = await (await fetch(fbUrl("ai_design/designs/" + k))).json();
+    if (!rec) return;
+    rec.rounds = rec.rounds || []; rec.errors = rec.errors || [];
+    msgs = [{id: ++seq, role: "user", text: rec.brief},
+            {id: ++seq, role: "ai", status: "done", page: rec.page !== false, job: rec, tab: "views"}];
+    render(); $("chat").scrollTop = 0; closeSide();
+  } catch (e) {}
+}
 
-/* ---------- AI 티 점검 ---------- */
+/* ---------- 이벤트 ---------- */
+function grow(){ var t = $("inp"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 180) + "px"; }
+$("inp").addEventListener("input", grow);
+$("inp").addEventListener("keydown", function(e){
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send($("inp").value); }
+});
+$("send").onclick = function(){ send($("inp").value); };
+$("newChat").onclick = function(){ if (busy) return; msgs = []; render(); closeSide(); $("inp").focus(); };
+function byId(id){ return msgs.filter(function(x){ return String(x.id) === id; })[0]; }
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (t.dataset.sug){ $("inp").value = t.dataset.sug; grow(); $("inp").focus(); return; }
+  if (t.dataset.k){ openHistory(t.dataset.k); return; }
+  if (t.dataset.t){ var m = byId(t.dataset.m); if (m){ m.tab = t.dataset.t; update(m); } return; }
+  if (t.dataset.cp){ var m2 = byId(t.dataset.cp); if (m2) navigator.clipboard.writeText(m2.job.prompt).then(function(){ t.textContent = "복사됨"; }); return; }
+  if (t.dataset.dl){
+    var m3 = byId(t.dataset.dl);
+    if (m3){ var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([m3.job.html], {type: "text/html"})); a.download = "page.html"; a.click(); }
+  }
+});
+function openSide(){ $("side").classList.add("open"); $("shade").classList.add("open"); }
+function closeSide(){ $("side").classList.remove("open"); $("shade").classList.remove("open"); }
+$("menu").onclick = openSide; $("shade").onclick = closeSide;
+
+/* 설정 */
+$("openSet").onclick = function(){
+  $("setLink").value = S.link; $("setFb").value = S.fb; $("setAuth").value = S.auth; $("setMsg").textContent = "";
+  $("dlg").showModal();
+};
+$("setForm").addEventListener("submit", function(ev){
+  if (!ev.submitter || ev.submitter.value !== "save") return;
+  S.link = norm($("setLink").value); S.fb = norm($("setFb").value) || DEFAULT_FB; S.auth = $("setAuth").value.trim();
+  persist(); check(); fbTest().then(loadHistory);
+});
+$("setTest").onclick = async function(){
+  var m = $("setMsg"); m.className = "msgline"; m.textContent = "시험 중";
+  S.fb = norm($("setFb").value) || DEFAULT_FB; S.auth = $("setAuth").value.trim();
+  var r = await fbTest();
+  m.className = "msgline" + (r.ok ? "" : " bad");
+  m.textContent = r.ok ? "읽기와 쓰기 모두 된다" : "실패: " + r.msg;
+};
+$("setFetch").onclick = async function(){
+  var m = $("setMsg"); m.className = "msgline"; m.textContent = "불러오는 중";
+  try {
+    S.fb = norm($("setFb").value) || DEFAULT_FB; S.auth = $("setAuth").value.trim();
+    var d = await (await fetch(fbUrl("ai_design/server_link"))).json();
+    if (d && d.error) throw new Error(d.error);
+    if (!d || !d.url) throw new Error("저장된 링크가 없다");
+    $("setLink").value = d.url; m.textContent = "가져왔다. 저장을 누른다.";
+  } catch (e) { m.className = "msgline bad"; m.textContent = "실패: " + e.message; }
+};
+
+/* AI 티 점검 */
+$("openLint").onclick = function(){ $("lintDlg").showModal(); };
+$("lintClose").onclick = function(){ $("lintDlg").close(); };
 $("lintGo").onclick = async function(){
   var out = $("lintOut"); out.innerHTML = "<li>점검 중</li>";
   try {
@@ -368,8 +446,8 @@ $("lintGo").onclick = async function(){
   } catch (e) { out.innerHTML = '<li class="bad">' + esc(e.message) + '</li>'; }
 };
 
-check(); fbTest().then(loadHistory);
-if (!S.link) $("openSet").click();
+render(); check(); fbTest().then(loadHistory);
+if (!S.link) setTimeout(function(){ $("openSet").click(); }, 200);
 </script>
 </body>
 </html>
