@@ -23,7 +23,7 @@ class LintIn(BaseModel):
     html: str
 
 
-def create_app(plan_fn, key=None, provider="gemini", frontier_model="gemini-3.5-flash-lite",
+def create_app(plan_fn, key=None, provider="gemini", frontier_model="gemini-4-hydrogen",
                model_name="", check_responsive=False, max_fix_rounds=2):
     """plan_fn(brief) -> (plan, errors). 모델이 없으면 예시 계획을 돌려주는 함수를 넣어도 된다."""
     app = FastAPI(title="ai-design")

@@ -862,7 +862,7 @@ def list_gemini_models(key):
 
 def pick_gemini_model(key, preferred):
     """실제로 호출이 되는 모델을 고른다. 목록에 있어도 새 사용자에겐 막힌 모델이 있다."""
-    cands = [preferred, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-flash-latest"]
+    cands = [preferred, "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-flash-latest"]
     tried = []
     for m in dict.fromkeys(cands):
         try:
@@ -886,7 +886,7 @@ def call_frontier(messages, provider, model, key, max_tokens=8000, system=None, 
         think = None
         if "2.5" in model and "pro" not in model:
             think = dict(thinkingBudget=0)       # 생각 토큰이 출력 한도를 먹지 않게
-        elif "gemini-3" in model:
+        elif "gemini-3" in model or "gemini-4" in model:
             think = dict(thinkingLevel="low")
             gc["maxOutputTokens"] = max_tokens + 2000   # 생각 토큰 여유
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
