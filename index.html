@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 디자인</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&family=Gothic+A1:wght@400;700;800&family=Noto+Serif+KR:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Dodum&family=Black+Han+Sans&family=Do+Hyeon&display=swap">
+<style>
+:root{--bg:#FAFAFA;--surface:#E8EEF5;--fg:#1B1B1B;--muted:#5E6670;--accent:#0057B8;--bad:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Pretendard,sans-serif;font-size:16px;line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px;background:var(--fg);color:var(--bg)}
+.top h1{margin:0;font-size:20px;font-weight:800}
+.top .right{display:flex;align-items:center;gap:16px;font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;background:var(--muted);margin-right:8px}
+.dot.on{background:#3DDC84}
+.dot.err{background:var(--bad)}
+.btn{background:var(--accent);color:#fff;border:0;padding:12px 20px;font-weight:700;cursor:pointer}
+.btn:disabled{background:var(--muted);cursor:default}
+.btn.sub{background:#fff;color:var(--fg);outline:1px solid var(--muted)}
+.top .btn.sub{background:#333;color:#fff;padding:8px 14px}
+main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 58px)}
+.side{background:var(--surface);padding:24px;display:flex;flex-direction:column;gap:24px}
+.res{padding:24px;min-width:0}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+textarea,input[type=text],input[type=password]{width:100%;border:1px solid var(--muted);background:#fff;padding:10px 12px;border-radius:0}
+textarea{resize:vertical;min-height:96px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.check{display:flex;gap:8px;align-items:center;font-size:14px}
+.stage{font-size:14px;color:var(--muted);min-height:22px}
+.stage b{color:var(--accent)}
+.hist{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow:auto}
+.hist button{text-align:left;background:#fff;border:0;padding:10px 12px;cursor:pointer}
+.hist button small{display:block;color:var(--muted)}
+.hist button:hover{background:#fff;outline:2px solid var(--accent)}
+h2{margin:0 0 8px;font-size:15px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{background:var(--surface);border:0;padding:10px 16px;cursor:pointer;font-weight:600}
+.tabs button.on{background:var(--fg);color:var(--bg)}
+.views{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}
+.views .box{background:#fff;padding:0;min-width:0}
+.views .cap{font-size:13px;color:var(--muted);margin-bottom:6px}
+.views svg{display:block;width:100%;height:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{display:flex;align-items:center;gap:8px;font-size:13px;background:#fff;padding:4px 10px 4px 4px}
+.chip i{display:block;width:22px;height:22px}
+pre,.pre{white-space:pre-wrap;word-break:break-word;background:#fff;padding:16px;margin:0;font-size:14px;line-height:1.6}
+.frame{width:100%;height:640px;border:1px solid var(--muted);background:#fff}
+.viol{margin:12px 0;padding:0;list-style:none;font-size:14px}
+.viol li{padding:6px 10px;background:var(--surface);margin-bottom:4px}
+.viol li.bad{background:#F9DEDC}
+.empty{color:var(--muted)}
+.msg{font-size:14px;margin-top:8px}
+.msg.bad{color:var(--bad)}
+dialog{border:0;padding:0;width:min(520px,calc(100vw - 24px));background:var(--bg)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{padding:24px;display:flex;flex-direction:column;gap:16px}
+dialog h2{font-size:20px;margin:0}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.lint textarea{min-height:120px}
+@media (max-width:820px){
+  main{grid-template-columns:1fr}
+  .views{grid-template-columns:1fr}
+  .top{padding:12px 16px}
+  .side,.res{padding:16px}
+  .frame{height:480px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>AI 디자인</h1>
+  <div class="right">
+    <span><span class="dot" id="dot"></span><span id="status">연결 안 됨</span></span>
+    <button class="btn sub" id="openSet">설정</button>
+  </div>
+</header>
+
+<main>
+  <section class="side">
+    <div>
+      <label for="brief">요청</label>
+      <textarea id="brief" maxlength="500" placeholder="예: 동네 자전거 수리점 소개"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="go">만들기</button>
+        <label class="check" style="margin:0"><input type="checkbox" id="withPage" checked> HTML까지</label>
+      </div>
+      <div class="stage" id="stage"></div>
+    </div>
+    <div>
+      <h2>기록</h2>
+      <div class="hist" id="hist"><span class="empty">비어 있음</span></div>
+    </div>
+    <div class="lint">
+      <h2>AI 티 점검</h2>
+      <textarea id="lintIn" placeholder="HTML 붙여넣기"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sub" id="lintGo">점검</button></div>
+      <ul class="viol" id="lintOut"></ul>
+    </div>
+  </section>
+
+  <section class="res" id="res">
+    <p class="empty">요청을 쓰고 만들기를 누른다.</p>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="setForm">
+    <h2>설정</h2>
+    <div>
+      <label for="setLink">서버 링크</label>
+      <input type="text" id="setLink" placeholder="https://....trycloudflare.com" autocomplete="off">
+      <div class="hint">노트북을 돌리면 나오는 Cloudflare 주소</div>
+    </div>
+    <div>
+      <label for="setFb">Firebase 주소</label>
+      <input type="text" id="setFb" autocomplete="off">
+    </div>
+    <div>
+      <label for="setAuth">Firebase 인증 (선택)</label>
+      <input type="password" id="setAuth" autocomplete="off">
+      <div class="hint">규칙이 열려 있으면 비워 둔다</div>
+    </div>
+    <div class="row">
+      <button class="btn" id="setSave" value="save">저장</button>
+      <button class="btn sub" type="button" id="setFetch">Firebase에서 링크 가져오기</button>
+      <button class="btn sub" value="cancel" formnovalidate>닫기</button>
+    </div>
+    <div class="msg" id="setMsg"></div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+var DEFAULT_FB = "https://voca1-114e4-default-rtdb.asia-southeast1.firebasedatabase.app";
+var STAGES = {queued: "대기", plan: "계획 만드는 중", design: "배치 계산 중", page: "HTML 만드는 중", done: "완료", error: "실패"};
+var cur = null, tab = "views";
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+var S = {link: "", fb: DEFAULT_FB, auth: ""};
+try {
+  var saved = JSON.parse(localStorage.getItem("aidesign") || "{}");
+  S.link = saved.link || ""; S.fb = saved.fb || DEFAULT_FB; S.auth = saved.auth || "";
+} catch (e) {}
+function persist(){ try { localStorage.setItem("aidesign", JSON.stringify(S)); } catch (e) {} }
+function norm(u){ return String(u || "").trim().replace(/\/+$/, ""); }
+function fbUrl(path, extra){
+  var q = [];
+  if (S.auth) q.push("auth=" + encodeURIComponent(S.auth));
+  if (extra) q.push(extra);
+  return norm(S.fb) + "/" + path + ".json" + (q.length ? "?" + q.join("&") : "");
+}
+
+function setStatus(kind, text){
+  $("dot").className = "dot" + (kind ? " " + kind : "");
+  $("status").textContent = text;
+}
+async function api(path, opt){
+  if (!S.link) throw new Error("설정에서 서버 링크를 넣는다");
+  var r = await fetch(norm(S.link) + path, opt);
+  if (!r.ok) throw new Error("서버 응답 " + r.status);
+  return r.json();
+}
+async function check(){
+  if (!S.link){ setStatus("", "링크 없음"); return false; }
+  try {
+    var h = await api("/health");
+    setStatus("on", "연결됨 " + (h.model || ""));
+    return true;
+  } catch (e) {
+    setStatus("err", "연결 안 됨");
+    return false;
+  }
+}
+
+/* ---------- 설정 ---------- */
+$("openSet").onclick = function(){
+  $("setLink").value = S.link; $("setFb").value = S.fb; $("setAuth").value = S.auth; $("setMsg").textContent = "";
+  $("dlg").showModal();
+};
+$("setForm").addEventListener("submit", function(ev){
+  var v = ev.submitter && ev.submitter.value;
+  if (v !== "save") return;
+  S.link = norm($("setLink").value); S.fb = norm($("setFb").value) || DEFAULT_FB; S.auth = $("setAuth").value.trim();
+  persist(); check(); loadHistory();
+});
+$("setFetch").onclick = async function(){
+  var m = $("setMsg"); m.className = "msg"; m.textContent = "불러오는 중";
+  try {
+    var r = await fetch(fbUrl("ai_design/server_link"));
+    var d = await r.json();
+    if (d && d.error) throw new Error(d.error);
+    if (!d || !d.url) throw new Error("저장된 링크가 없다");
+    $("setLink").value = d.url;
+    m.textContent = "가져왔다. 저장을 누른다.";
+  } catch (e) {
+    m.className = "msg bad"; m.textContent = "실패: " + e.message;
+  }
+};
+
+/* ---------- 만들기 ---------- */
+$("go").onclick = async function(){
+  var brief = $("brief").value.trim();
+  if (!brief) return;
+  var btn = $("go"); btn.disabled = true;
+  try {
+    var j = await api("/jobs", {method: "POST", headers: {"Content-Type": "application/json"},
+                               body: JSON.stringify({brief: brief, page: $("withPage").checked})});
+    var fails = 0, job = null;
+    while (true) {
+      await new Promise(function(r){ setTimeout(r, 1500); });
+      try { job = await api("/jobs/" + j.id); fails = 0; }
+      catch (e) { if (++fails > 8) throw e; continue; }
+      $("stage").innerHTML = "<b>" + esc(STAGES[job.stage] || job.stage) + "</b>";
+      if (job.status === "done" || job.status === "error") break;
+    }
+    if (job.status === "error") throw new Error(job.error || "실패");
+    cur = job; tab = "views"; render();
+    $("stage").textContent = "완료";
+    save(job);
+  } catch (e) {
+    $("stage").innerHTML = "<span style='color:var(--bad)'>" + esc(e.message) + "</span>";
+  }
+  btn.disabled = false;
+};
+
+/* ---------- 결과 ---------- */
+var TABS = [["views", "화면"], ["notes", "노트"], ["prompt", "프롬프트"], ["page", "페이지"], ["plan", "계획"]];
+function render(){
+  var j = cur, el = $("res");
+  if (!j){ el.innerHTML = '<p class="empty">요청을 쓰고 만들기를 누른다.</p>'; return; }
+  var h = '<div class="tabs">' + TABS.map(function(t){
+    return '<button data-t="' + t[0] + '"' + (t[0] === tab ? ' class="on"' : '') + '>' + t[1] + '</button>';
+  }).join("") + '</div>';
+  var d = (j.plan && j.plan.direction) || {};
+  if (tab === "views"){
+    var pal = d.palette || {};
+    h += '<div class="chips">' + Object.keys(pal).map(function(k){
+      return '<span class="chip"><i style="background:' + esc(pal[k]) + '"></i>' + esc(k) + ' ' + esc(pal[k]) + '</span>';
+    }).join("") + '</div>';
+    if (j.errors && j.errors.length) h += '<ul class="viol">' + j.errors.map(function(x){ return '<li class="bad">' + esc(x) + '</li>'; }).join("") + '</ul>';
+    h += '<div class="views"><div class="box"><div class="cap">데스크톱 1440</div>' + ((j.svg || {}).desktop || "") + '</div>' +
+         '<div class="box"><div class="cap">모바일 390</div>' + ((j.svg || {}).mobile || "") + '</div></div>';
+  } else if (tab === "notes"){
+    h += '<div class="pre">' + esc(j.notes) + '</div>';
+  } else if (tab === "prompt"){
+    h += '<div class="row" style="margin-bottom:12px"><button class="btn sub" id="cp">복사</button></div><pre>' + esc(j.prompt) + '</pre>';
+  } else if (tab === "page"){
+    var last = (j.rounds || []).slice(-1)[0];
+    if (j.html){
+      h += '<div class="row" style="margin-bottom:12px"><button class="btn sub" id="dl">HTML 내려받기</button></div>';
+      h += '<iframe class="frame" sandbox="" srcdoc="' + esc(j.html) + '"></iframe>';
+    } else {
+      h += '<p class="empty">' + esc((last && last.note) || "HTML 을 만들지 않았다") + '</p>';
+    }
+    (j.rounds || []).forEach(function(r){
+      h += '<h2 style="margin-top:20px">점검 ' + (r.round + 1) + '회</h2><ul class="viol">' +
+        (r.violations.length ? r.violations.map(function(v){ return '<li class="bad">' + esc(v.rule) + ' ' + esc(v.msg) + '</li>'; }).join("") : '<li>통과</li>') + '</ul>';
+    });
+  } else {
+    h += '<pre>' + esc(JSON.stringify(j.plan, null, 1)) + '</pre>';
+  }
+  el.innerHTML = h;
+  el.querySelectorAll(".tabs button").forEach(function(b){ b.onclick = function(){ tab = b.dataset.t; render(); }; });
+  var cp = $("cp"); if (cp) cp.onclick = function(){ navigator.clipboard.writeText(j.prompt).then(function(){ cp.textContent = "복사됨"; }); };
+  var dl = $("dl"); if (dl) dl.onclick = function(){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([j.html], {type: "text/html"})); a.download = "page.html"; a.click();
+  };
+}
+
+/* ---------- Firebase 저장과 기록 ---------- */
+async function save(job){
+  try {
+    var rec = {brief: job.brief, created: Date.now(), plan: job.plan, errors: job.errors || [], notes: job.notes,
+               prompt: job.prompt, svg: job.svg, html: job.html || null, rounds: job.rounds || []};
+    var r = await fetch(fbUrl("ai_design/designs"), {method: "POST", body: JSON.stringify(rec)});
+    var d = await r.json();
+    if (d.error) throw new Error(d.error);
+    await fetch(fbUrl("ai_design/index/" + d.name), {method: "PUT", body: JSON.stringify({brief: job.brief, created: rec.created})});
+    $("stage").textContent = "완료, 저장됨";
+    loadHistory();
+  } catch (e) {
+    $("stage").innerHTML = "완료, <span style='color:var(--bad)'>저장 실패: " + esc(e.message) + "</span>";
+  }
+}
+async function loadHistory(){
+  var box = $("hist");
+  try {
+    var r = await fetch(fbUrl("ai_design/index", 'orderBy="$key"&limitToLast=30'));
+    var d = await r.json();
+    if (d && d.error) throw new Error(d.error);
+    var keys = Object.keys(d || {}).sort().reverse();
+    if (!keys.length){ box.innerHTML = '<span class="empty">비어 있음</span>'; return; }
+    box.innerHTML = keys.map(function(k){
+      var x = d[k];
+      return '<button data-k="' + esc(k) + '">' + esc(x.brief) + '<small>' + new Date(x.created).toLocaleString("ko-KR") + '</small></button>';
+    }).join("");
+    box.querySelectorAll("button").forEach(function(b){
+      b.onclick = async function(){
+        var rr = await fetch(fbUrl("ai_design/designs/" + b.dataset.k));
+        var rec = await rr.json();
+        if (!rec) return;
+        rec.rounds = rec.rounds || []; rec.errors = rec.errors || [];
+        cur = rec; tab = "views"; $("brief").value = rec.brief; render();
+      };
+    });
+  } catch (e) {
+    box.innerHTML = '<span class="empty">불러오지 못함: ' + esc(e.message) + '</span>';
+  }
+}
+
+/* ---------- AI 티 점검 ---------- */
+$("lintGo").onclick = async function(){
+  var out = $("lintOut"); out.innerHTML = "<li>점검 중</li>";
+  try {
+    var r = await api("/lint", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({html: $("lintIn").value})});
+    out.innerHTML = r.violations.length ? r.violations.map(function(v){ return '<li class="bad">' + esc(v.rule) + ' ' + esc(v.msg) + '</li>'; }).join("") : "<li>통과</li>";
+  } catch (e) { out.innerHTML = '<li class="bad">' + esc(e.message) + '</li>'; }
+};
+
+check(); loadHistory();
+if (!S.link) $("openSet").click();
+</script>
+</body>
+</html>
