@@ -860,6 +860,22 @@ def list_gemini_models(key):
     return sorted(out)
 
 
+def pick_gemini_model(key, preferred):
+    """실제로 호출이 되는 모델을 고른다. 목록에 있어도 새 사용자에겐 막힌 모델이 있다."""
+    cands = [preferred, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-flash-latest"]
+    tried = []
+    for m in dict.fromkeys(cands):
+        try:
+            call_frontier([dict(role="user", content="ok 라고만 답해")], "gemini", m, key, max_tokens=200)
+            if tried:
+                print("막힌 모델:", tried)
+            print("쓸 모델:", m)
+            return m
+        except Exception as ex:
+            tried.append((m, str(ex)[:120].replace("\n", " ")))
+    raise RuntimeError("쓸 수 있는 Gemini 모델이 없다: " + str(tried))
+
+
 def call_frontier(messages, provider, model, key, max_tokens=8000, system=None, json_mode=False):
     """provider: 'gemini'(기본), 'anthropic', 'openai'. messages: [{role, content}]"""
     if provider == "gemini":
@@ -867,13 +883,27 @@ def call_frontier(messages, provider, model, key, max_tokens=8000, system=None, 
         gc = dict(maxOutputTokens=max_tokens)
         if json_mode:
             gc["responseMimeType"] = "application/json"
+        think = None
         if "2.5" in model and "pro" not in model:
-            gc["thinkingConfig"] = dict(thinkingBudget=0)  # 생각 토큰이 출력 한도를 먹지 않게
-        body = dict(contents=contents, generationConfig=gc)
+            think = dict(thinkingBudget=0)       # 생각 토큰이 출력 한도를 먹지 않게
+        elif "gemini-3" in model:
+            think = dict(thinkingLevel="low")
+            gc["maxOutputTokens"] = max_tokens + 2000   # 생각 토큰 여유
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        hd = {"x-goog-api-key": key, "Content-Type": "application/json"}
+        body = dict(contents=contents, generationConfig=dict(gc))
         if system:
             body["systemInstruction"] = dict(parts=[dict(text=system)])
-        data = _post_retry(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                           {"x-goog-api-key": key, "Content-Type": "application/json"}, body)
+        if think:
+            body["generationConfig"]["thinkingConfig"] = think
+        try:
+            data = _post_retry(url, hd, body)
+        except RuntimeError as ex:
+            if think and str(ex).startswith("400") and "think" in str(ex).lower():
+                body["generationConfig"] = dict(gc)      # 생각 설정을 받지 않는 모델이면 빼고 다시
+                data = _post_retry(url, hd, body)
+            else:
+                raise
         cands = data.get("candidates") or []
         if not cands:
             raise RuntimeError("Gemini 응답이 비었다: " + json.dumps(data.get("promptFeedback", data), ensure_ascii=False)[:300])
